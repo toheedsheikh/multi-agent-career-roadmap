@@ -69,7 +69,6 @@ if st.button("Generate Tree Roadmaps"):
 
     def gen_experience_driven(missing, present):
         steps = []
-        # if any present skill, suggest lateral entry
         if present:
             steps.append("Find Data-Analyst / Junior role to gain experience")
         else:
@@ -86,56 +85,67 @@ if st.button("Generate Tree Roadmaps"):
     }
 
     # -----------------------
-    # Build PyVis directed hierarchical network (single root, single goal)
+    # Build PyVis directed hierarchical network
     # -----------------------
     net = Network(height="700px", width="100%", directed=True)
-    net.force_atlas_2based()  # optional, but we'll disable physics later
 
-    # Put one root node
+    # Root node
     root_id = "root"
     root_label = "Resume / Current Skills"
-    net.add_node(root_id, label=root_label, title="Start: user's current state", color="#f39c12", shape="circle")
+    net.add_node(root_id, label=root_label, title="Start: user's current state",
+                 color="#f39c12", shape="circle")
 
     # Single shared goal node
     goal_id = "goal"
     goal_label = f"Goal: {career_goal}"
-    net.add_node(goal_id, label=goal_label, title=f"Target role: {career_goal}", color="#ffd700", shape="star")
+    net.add_node(goal_id, label=goal_label, title=f"Target role: {career_goal}",
+                 color="#ffd700", shape="star")
 
-    # Add agent branches (only for selected agents)
+    # Agent branches
     for agent_name, color in AGENTS:
         if agent_name not in selected_agents:
             continue
-        # agent node (acts like a lane header)
         agent_id = f"agent_{agent_name.replace(' ', '_')}"
-        net.add_node(agent_id, label=agent_name, title=f"Persona: {agent_name}", color=color, shape="ellipse")
-        net.add_edge(root_id, agent_id)  # root -> agent
+        net.add_node(agent_id, label=agent_name, title=f"Persona: {agent_name}",
+                     color=color, shape="ellipse")
+        net.add_edge(root_id, agent_id)
 
         steps = agent_templates[agent_name]
         prev_node = agent_id
         for idx, step in enumerate(steps):
             node_id = f"{agent_id}_step_{idx}"
-            # make first-level steps slightly larger / different color
             net.add_node(node_id, label=step, title=step, color=color, shape="box")
             net.add_edge(prev_node, node_id)
             prev_node = node_id
 
-        # Connect LAST step of this agent to the single shared goal node (convergence)
         net.add_edge(prev_node, goal_id)
 
     # -----------------------
-    # Hierarchical layout and visual tweaks
+    # Hierarchical layout (valid JSON)
     # -----------------------
-    # Use vis.js hierarchical layout for a clear top->down tree
-    options = """
-    var options = {
-      "layout": { "hierarchical": { "enabled": true, "direction": "UD", "sortMethod": "directed" } },
-      "physics": { "hierarchicalRepulsion": { "nodeDistance": 120 } },
-      "nodes": { "font": {"size": 14}, "scaling": {"min": 10, "max": 30} },
-      "edges": { "arrows": {"to": {"enabled": true, "scaleFactor": 0.6}} }
+    net.set_options("""
+    {
+      "layout": {
+        "hierarchical": {
+          "enabled": true,
+          "direction": "UD",
+          "sortMethod": "directed",
+          "nodeSpacing": 200,
+          "treeSpacing": 250
+        }
+      },
+      "physics": {
+        "enabled": false
+      },
+      "nodes": {
+        "font": {"size": 14},
+        "scaling": {"min": 10, "max": 30}
+      },
+      "edges": {
+        "arrows": {"to": {"enabled": true, "scaleFactor": 0.6}}
+      }
     }
-    """
-    net.set_options(options)
-    net.toggle_physics(False)
+    """)
 
     # -----------------------
     # Render in Streamlit
@@ -148,7 +158,7 @@ if st.button("Generate Tree Roadmaps"):
     components.html(HtmlFile.read(), height=720, scrolling=True)
 
     # -----------------------
-    # Also show the text roadmap for each agent for clarity
+    # Text fallback
     # -----------------------
     st.markdown("### 🧾 Agent Roadmaps (text view)")
     for agent_name, color in AGENTS:
@@ -160,4 +170,4 @@ if st.button("Generate Tree Roadmaps"):
         st.write(f"➡️ Converges to: **{goal_label}**")
         st.write("---")
 
-    st.success("Tree roadmap generated — single Goal node used for convergence.")
+    st.success("✅ Tree roadmap generated — single Goal node used for convergence.")
