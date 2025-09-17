@@ -44,5 +44,5 @@ def extract_skills_from_resume(pdf_path):
     result = crew.kickoff()
     return result
 
-# resume_text = extract_text_from_pdf("C:\\Users\\user\\Major Project\\resume.pdf")
-print(extract_skills_from_resume("C:\\Users\\user\\Major Project\\resume.pdf"))
+resume_path = "C:\\Users\\user\\Major Project\\resume.pdf"
+print(extract_skills_from_resume(resume_path))
