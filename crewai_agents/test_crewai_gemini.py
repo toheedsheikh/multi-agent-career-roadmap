@@ -1,10 +1,12 @@
-# test_crewai_gemini.py
+# resume_skill_extractor.py
 from crewai import Agent, Task, Crew
 from crewai.llm import LLM
-import PyPDF2
-import os
+import PyPDF2  # to read PDF
 
-# === Helper Function to Extract PDF Text ===
+# ✅ Your Gemini API Key
+GOOGLE_API_KEY = "REMOVED"
+
+# -------------------- PDF READER FUNCTION --------------------
 def extract_text_from_pdf(pdf_path):
     text = ""
     with open(pdf_path, "rb") as file:
@@ -13,39 +15,36 @@ def extract_text_from_pdf(pdf_path):
             text += page.extract_text() + "\n"
     return text
 
-# === Load Resume ===
-pdf_path = r"C:\Users\user\Major Project\resume.pdf"  # 🔹 Change path if needed
-resume_text = extract_text_from_pdf(pdf_path)
+# Example: replace with your resume path
+resume_text = extract_text_from_pdf("C:\\Users\\user\\Major Project\\resume.pdf")
 
-# === Setup Gemini LLM ===
-GOOGLE_API_KEY = "REMOVED"
-
+# -------------------- Gemini LLM --------------------
 gemini = LLM(
-    model="gemini/gemini-1.5-flash",   # ✅ correct format provider/model
+    model="gemini/gemini-1.5-flash",   # provider/model format
     api_key=GOOGLE_API_KEY
 )
 
-# === Define Agent ===
+# -------------------- Agent --------------------
 skill_analyst = Agent(
     role="Skill Analyst",
-    goal="Identify skills from resumes.",
-    backstory="You are an expert in extracting structured skills from resumes.",
+    goal="Extract technical skills from resumes.",
+    backstory="You are an expert recruiter and resume analyzer skilled at identifying key technical skills.",
     llm=gemini
 )
 
-# === Define Task ===
+# -------------------- Task --------------------
 task1 = Task(
-    description=f"Extract only the **technical skills** from this resume text:\n\n{resume_text}",
-    expected_output="Return a structured Python list of identified skills (e.g. ['Python', 'FastAPI', 'SQL']).",
+    description=f"Extract all technical skills from the following resume:\n\n{resume_text}",
+    expected_output="Return a structured list of technical skills only.",
     agent=skill_analyst
 )
 
-# === Define Crew ===
+# -------------------- Crew --------------------
 crew = Crew(
     agents=[skill_analyst],
     tasks=[task1]
 )
 
-# === Run Crew ===
+# -------------------- Run --------------------
 result = crew.kickoff()
 print("Extracted Skills:", result)
