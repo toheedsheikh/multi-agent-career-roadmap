@@ -1,19 +1,31 @@
 # test_crewai_gemini.py
 from crewai import Agent, Task, Crew
 from crewai.llm import LLM
+import PyPDF2
 import os
-from langchain_google_genai import ChatGoogleGenerativeAI
 
+# === Helper Function to Extract PDF Text ===
+def extract_text_from_pdf(pdf_path):
+    text = ""
+    with open(pdf_path, "rb") as file:
+        reader = PyPDF2.PdfReader(file)
+        for page in reader.pages:
+            text += page.extract_text() + "\n"
+    return text
 
+# === Load Resume ===
+pdf_path = r"C:\Users\user\Major Project\resume.pdf"  # 🔹 Change path if needed
+resume_text = extract_text_from_pdf(pdf_path)
+
+# === Setup Gemini LLM ===
 GOOGLE_API_KEY = "REMOVED"
 
-# Wrap Gemini in LiteLLM interface for CrewAI
 gemini = LLM(
-    model="gemini/gemini-1.5-flash",   # ✅ must use format provider/model
+    model="gemini/gemini-1.5-flash",   # ✅ correct format provider/model
     api_key=GOOGLE_API_KEY
 )
 
-# Define Agent
+# === Define Agent ===
 skill_analyst = Agent(
     role="Skill Analyst",
     goal="Identify skills from resumes.",
@@ -21,19 +33,19 @@ skill_analyst = Agent(
     llm=gemini
 )
 
-# Define Task
+# === Define Task ===
 task1 = Task(
-    description="Extract technical skills from the resume text: 'Python, FastAPI, CrewAI, Google Gemini, Machine Learning, SQL.'",
-    expected_output="A structured list of identified skills.",   # ✅ REQUIRED
+    description=f"Extract only the **technical skills** from this resume text:\n\n{resume_text}",
+    expected_output="Return a structured Python list of identified skills (e.g. ['Python', 'FastAPI', 'SQL']).",
     agent=skill_analyst
 )
 
-# Define Crew
+# === Define Crew ===
 crew = Crew(
     agents=[skill_analyst],
     tasks=[task1]
 )
 
-# Run Crew
+# === Run Crew ===
 result = crew.kickoff()
-print("Result:", result)
+print("Extracted Skills:", result)
