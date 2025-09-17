@@ -42,6 +42,7 @@ def extract_skills_from_resume(pdf_path):
     )
 
     result = crew.kickoff()
+
     return result
 
 resume_path = "C:\\Users\\user\\Major Project\\resume.pdf"

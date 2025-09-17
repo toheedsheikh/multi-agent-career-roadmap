@@ -18,5 +18,22 @@ if uploaded_file is not None:
         st.info("Extracting skills... please wait ⏳")
         result = extract_skills_from_resume("temp_resume.pdf")
 
-        st.success("✅ Skills Extracted")
-        st.json(result)  # Pretty JSON display
+        # Handle if result is string or dict
+        if isinstance(result, str):
+            skills = [s.strip() for s in result.replace("\n", ",").split(",") if s.strip()]
+        elif isinstance(result, dict):
+            skills = result.get("skills", [])
+        elif isinstance(result, list):
+            skills = result
+        else:
+            skills = []
+
+        if skills:
+            st.success("✅ Skills Extracted Successfully")
+            
+            # Show skills as tags
+            st.subheader("Extracted Skills:")
+            for skill in skills:
+                st.markdown(f"- 🟢 **{skill}**")
+        else:
+            st.warning("No skills found. Try with a different resume.")
