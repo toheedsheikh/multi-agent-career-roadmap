@@ -3,7 +3,8 @@ import PyPDF2
 from crewai import Agent, Task, Crew
 from crewai.llm import LLM
 
-GOOGLE_API_KEY = "REMOVED"
+API_KEYS = {"alpha11": "REMOVED", "toheed2": "REMOVED", "toheed": "REMOVED"}
+GOOGLE_API_KEY = API_KEYS["toheed"]
 
 # -------------------- PDF READER --------------------
 def extract_text_from_pdf(pdf_path):

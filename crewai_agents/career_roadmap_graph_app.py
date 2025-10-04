@@ -6,6 +6,7 @@ from career_roadmap_generator import extract_resume_skills, generate_linear_road
 from crewai.llm import LLM
 import tempfile
 import os
+import re
 
 # Initialize LLM
 llm = LLM(model="gemini/gemini-1.5-flash", api_key=GOOGLE_API_KEY)
@@ -37,24 +38,47 @@ if st.button("Generate Interactive Roadmap"):
 
         # ----------------- Build Interactive Graph -----------------
         st.subheader("🌐 Interactive Roadmap Graph")
-        # Parse the roadmap into steps
-        steps = [step.strip() for step in roadmap_text.split("\n") if step.strip() != ""]
-        if len(steps) == 0:
-            st.warning("No roadmap steps found!")
+
+        # Parse roadmap into milestones and explanations
+        steps = []
+        for line in roadmap_text.split("\n"):
+            if line.strip():
+                # Split by first ":" to separate milestone and explanation
+                parts = re.split(r":", line, maxsplit=1)
+                if len(parts) == 2:
+                    milestone, explanation = parts[0].strip(), parts[1].strip()
+                else:
+                    milestone, explanation = line.strip(), ""
+                steps.append((milestone, explanation))
+
+        if not steps:
+            st.warning("⚠️ No roadmap steps found!")
         else:
             # Build graph
             G = nx.DiGraph()
-            for i, step in enumerate(steps):
-                G.add_node(i, label=step.split(":")[0], title=step)
+            for i, (milestone, explanation) in enumerate(steps):
+                G.add_node(i, label=milestone, title=explanation)
                 if i > 0:
                     G.add_edge(i-1, i)
 
             # Create pyvis network
-            net = Network(height="600px", width="100%", directed=True)
-            net.from_nx(G)
-            net.repulsion(node_distance=150, central_gravity=0.3)
+            net = Network(height="600px", width="100%", directed=True, bgcolor="#ffffff", font_color="black")
 
-            # Save and load HTML
+            # Customize appearance
+            net.from_nx(G)
+            net.repulsion(node_distance=180, central_gravity=0.3, spring_length=150, damping=0.9)
+
+            # Style nodes
+            for node in net.nodes:
+                node["shape"] = "box"
+                node["color"] = {"background": "#4CAF50", "border": "#2E7D32"}
+                node["font"] = {"color": "white", "size": 18}
+
+            for edge in net.edges:
+                edge["color"] = "#555"
+                edge["arrows"] = {"to": {"enabled": True, "scaleFactor": 1.2}}
+
+            # Save and render graph
             tmp_dir = tempfile.gettempdir()
             graph_path = os.path.join(tmp_dir, "career_roadmap.html")
             net.save_graph(graph_path)

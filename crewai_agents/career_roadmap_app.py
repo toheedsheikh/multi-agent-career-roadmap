@@ -4,8 +4,11 @@ from crewai.llm import LLM
 from career_roadmap_generator import extract_resume_skills, generate_linear_roadmap, GOOGLE_API_KEY
 
 # Initialize LLM
-llm = LLM(model="gemini/gemini-1.5-flash", api_key=GOOGLE_API_KEY)
-
+llm = LLM(
+    model="vertex_ai/gemini-1.5-flash-001",  # ✅ use vertex_ai prefix
+    api_key=GOOGLE_API_KEY,                  # your GCP API key
+    api_base="https://us-central1-aiplatform.googleapis.com/v1"  # ✅ force v1 API
+)
 st.set_page_config(page_title="Career Roadmap Generator", layout="wide")
 st.title("🛤️ Career Roadmap Generator")
 
