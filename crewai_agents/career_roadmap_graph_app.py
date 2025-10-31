@@ -1,4 +1,4 @@
-# career_roadmap_graph_app.py
+# career_roadmap_graph_app.py  - For Interactive Career Roadmap Graph and Visualization
 import streamlit as st
 from pyvis.network import Network
 import networkx as nx
@@ -9,7 +9,7 @@ import os
 import re
 
 # Initialize LLM
-llm = LLM(model="gemini/gemini-1.5-flash", api_key=GOOGLE_API_KEY)
+llm = LLM(model="gemini/gemini-2.5-flash-lite", api_key=GOOGLE_API_KEY)
 
 st.set_page_config(page_title="Interactive Career Roadmap", layout="wide")
 st.title("🗺️ Interactive Career Roadmap")
