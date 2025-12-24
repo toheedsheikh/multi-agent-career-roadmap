@@ -143,38 +143,41 @@ ROADMAP:
     return {"persona": persona["name"], "goal": goal, "reason": reason, "roadmap": steps, "raw": raw}
 
 # -------------------- Main Streamlit App --------------------
-def main():
-    st.set_page_config(page_title="AI Multi-Agent Career Advisor", layout="wide")
-    st.title("🧭 Multi-Agent Career Advisor")
+# -------------------- Main Streamlit App --------------------
+def render_page():
+    # st.set_page_config(page_title="AI Multi-Agent Career Advisor", layout="wide") # Removed - handled by main_app.py
+    st.header("🧭 Multi-Agent Career Advisor (Divergent Thinking)")
     st.write("Upload your **resume** and describe your **interests**. Each AI agent will propose a different career goal and roadmap based on unique thinking styles.")
 
-    uploaded_file = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
-    interests = st.text_area("Describe your interests, passions, or favorite subjects:")
+    uploaded_file = st.file_uploader("Upload Resume (PDF)", type=["pdf"], key="divergent_resume")
+    interests = st.text_area("Describe your interests, passions, or favorite subjects:", key="divergent_interests")
 
-    if st.button("Generate Career Roadmaps") and uploaded_file and interests:
-        with st.spinner("🧠 Agents analyzing your profile..."):
-            llm = LLM(model=DEFAULT_MODEL, api_key=GOOGLE_API_KEY)
-            resume_text = extract_text_from_pdf(uploaded_file)
-            resume_summary = extract_resume_summary(resume_text, llm)
+    if st.button("Generate Career Roadmaps", key="divergent_btn"):
+        if uploaded_file and interests:
+            with st.spinner("🧠 Agents analyzing your profile..."):
+                llm = LLM(model=DEFAULT_MODEL, api_key=GOOGLE_API_KEY)
+                resume_text = extract_text_from_pdf(uploaded_file)
+                resume_summary = extract_resume_summary(resume_text, llm)
 
-            persona_outputs = []
-            for persona in PERSONAS:
-                res = run_persona(persona, resume_summary, interests, llm)
-                persona_outputs.append(res)
+                persona_outputs = []
+                for persona in PERSONAS:
+                    res = run_persona(persona, resume_summary, interests, llm)
+                    persona_outputs.append(res)
 
-        st.subheader("🎯 Results")
-        for res in persona_outputs:
-            with st.expander(f"🤖 {res['persona']}"):
-                st.markdown(f"**Career Goal:** {res['goal']}")
-                st.markdown(f"**Reason:** {res['reason']}")
-                st.markdown("**Roadmap:**")
-                for s in res['roadmap']:
-                    st.markdown(f"- **{s['step']}** — {s['why']}")
-                st.markdown("---")
-                with st.expander("View Raw Agent Output"):
-                    st.text(res['raw'])
-    elif st.button("Generate Career Roadmaps"):
-        st.warning("Please upload a resume and describe your interests before generating.")
+            st.subheader("🎯 Results")
+            for res in persona_outputs:
+                with st.expander(f"🤖 {res['persona']}"):
+                    st.markdown(f"**Career Goal:** {res['goal']}")
+                    st.markdown(f"**Reason:** {res['reason']}")
+                    st.markdown("**Roadmap:**")
+                    for s in res['roadmap']:
+                        st.markdown(f"- **{s['step']}** — {s['why']}")
+                    st.markdown("---")
+                    with st.expander("View Raw Agent Output"):
+                        st.text(res['raw'])
+        else:
+             st.warning("Please upload a resume and describe your interests before generating.")
 
 if __name__ == "__main__":
-    main()
+    st.set_page_config(page_title="AI Multi-Agent Career Advisor", layout="wide")
+    render_page()
