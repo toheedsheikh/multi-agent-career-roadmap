@@ -4,7 +4,7 @@ from crewai.llm import LLM
 from resume_gap_analysis import extract_resume_skills, analyze_gap, GOOGLE_API_KEY
 
 # Initialize LLM
-llm = LLM(model="gemini/gemini-1.5-flash", api_key=GOOGLE_API_KEY)
+llm = LLM(model="gemini/gemini-2.5-flash-lite", api_key=GOOGLE_API_KEY)
 
 st.set_page_config(page_title="Resume Gap Analyzer", layout="wide")
 st.title("📊 Resume Gap Analyzer")
