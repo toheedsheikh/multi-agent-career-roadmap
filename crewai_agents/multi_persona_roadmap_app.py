@@ -12,8 +12,9 @@ import os
 import traceback
 
 # -------------------- Graph Helper --------------------
+# -------------------- Graph Helper --------------------
 def visual_graph_view(roadmap_text, persona_name):
-    """Generates and displays an interactive graph for a given roadmap text."""
+    """Generates and displays an interactive graph for a given roadmap text (Enhanced Styling)."""
     # Parse roadmap into milestones and explanations
     steps = []
     for line in roadmap_text.split("\n"):
@@ -38,21 +39,58 @@ def visual_graph_view(roadmap_text, persona_name):
 
     # Build graph
     G = nx.DiGraph()
+    
+    # Add Start Node
+    G.add_node("START", label="Start Journey", title="Begin your career path", group="start")
+
+    last_milestone_id = "START"
+
     for i, (milestone, explanation) in enumerate(steps):
-        G.add_node(i, label=milestone[:20] + "..." if len(milestone)>20 else milestone, title=f"<b>{milestone}</b><br>{explanation}")
-        if i > 0:
-            G.add_edge(i-1, i)
+        milestone_id = f"M_{i}"
+        explanation_id = f"E_{i}"
+
+        # Add Milestone Node (Main Step)
+        # label cut off for visibility
+        short_label = milestone[:25] + "..." if len(milestone) > 25 else milestone
+        G.add_node(milestone_id, label=short_label, title=milestone, group="milestone")
+        
+        # Connect previous milestone to this one
+        G.add_edge(last_milestone_id, milestone_id)
+        last_milestone_id = milestone_id
+
+        # Add Explanation Node (Detail) - only if explanation exists
+        if explanation:
+            short_exp = explanation[:20] + "..." if len(explanation) > 20 else explanation
+            G.add_node(explanation_id, label=short_exp, title=explanation, group="explanation")
+            # Connect Milestone -> Explanation
+            G.add_edge(milestone_id, explanation_id)
 
     # Create pyvis network
-    net = Network(height="500px", width="100%", directed=True, bgcolor="#ffffff", font_color="black")
+    net = Network(height="600px", width="100%", directed=True, bgcolor="#ffffff", font_color="black")
     net.from_nx(G)
-    net.repulsion(node_distance=150, central_gravity=0.4, spring_length=120, damping=0.9)
+    
+    # Physics options for better spacing
+    net.repulsion(node_distance=200, central_gravity=0.1, spring_length=150, damping=0.95)
 
-    # Style nodes
+    # Specific Group Styling
+    # We define groups so PyVis handles coloring automatically or we can override manually
     for node in net.nodes:
+        group = node.get("group", "milestone")
         node["shape"] = "box"
-        node["color"] = {"background": "#4CAF50", "border": "#2E7D32"}
-        node["font"] = {"color": "white", "size": 16}
+        node["font"] = {"size": 16, "face": "courier"}
+        node["shadow"] = True
+        
+        if group == "start":
+            node["color"] = {"background": "#FF5722", "border": "#E64A19"} # Orange/Red
+            node["font"] = {"color": "white", "size": 20}
+            node["shape"] = "circle"
+        elif group == "milestone":
+            node["color"] = {"background": "#1E88E5", "border": "#1565C0"} # Blue
+            node["font"] = {"color": "white"}
+        elif group == "explanation":
+            node["color"] = {"background": "#FFF9C4", "border": "#FBC02D"} # Light Yellow
+            node["font"] = {"color": "#333333", "size": 12}
+            node["shape"] = "ellipse" # Different shape for details
 
     # Save and render graph
     try:
