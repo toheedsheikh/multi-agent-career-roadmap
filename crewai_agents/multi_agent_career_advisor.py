@@ -35,28 +35,28 @@ def retry_with_backoff(fn, attempts=4, base_delay=1.0):
 # -------------------- Persona Definitions --------------------
 PERSONAS = [
     {
-        "name": "Interest-Focused Advisor",
-        "goal": "Find a career path that deeply aligns with the individual's personal interests, curiosity, and motivation.",
-        "backstory": "Believes that passion drives mastery and long-term satisfaction.",
-        "focus": "Align learning roadmap with things the person enjoys doing."
+        "name": "Analyst",
+        "goal": "Maximize the reuse of existing competencies while minimizing unnecessary upskilling.",
+        "backstory": "Conservative, efficiency-driven, resource-aware. You identify transferable skills, highlight precise skill gaps relative to target roles, and construct pathways that require minimal redundant effort.",
+        "focus": "Transferable skills, minimal gaps, gradual upskilling, and strong skill overlap."
     },
     {
-        "name": "Profit-Maximizer",
-        "goal": "Identify the most financially rewarding and high-demand career option given the market trends.",
-        "backstory": "Prioritizes return on effort — focuses on trending, high-salary roles.",
-        "focus": "Market trends, ROI, and emerging high-pay domains."
+        "name": "Passion Coach",
+        "goal": "Prioritize intrinsic motivation and long-term engagement.",
+        "backstory": "Creative, exploratory, user-centered. You consider the user's interests and preferences when constructing career pathways.",
+        "focus": "Interest alignment, engagement, interest-driven projects, and learning."
     },
     {
-        "name": "Resume-Fit Analyzer",
-        "goal": "Evaluate the resume to find the role that best fits the existing skillset and experience.",
-        "backstory": "Practical strategist who values leveraging current strengths over switching paths.",
-        "focus": "Mapping existing competencies to career roles."
+        "name": "Strategist",
+        "goal": "Focus on long-term viability and market relevance.",
+        "backstory": "Trend-aware, stability-focused. You evaluate potential career roles in terms of demand, growth potential, and resilience to technological change.",
+        "focus": "Market demand, future-proofing, and specialized, niche-oriented paths."
     },
     {
-        "name": "Risk-Averse Strategist",
-        "goal": "Recommend a low-risk, stable career path with high job security and clear growth.",
-        "backstory": "Avoids uncertainty — focuses on steady, guaranteed job opportunities.",
-        "focus": "Stability, government jobs, certifications, or evergreen roles."
+        "name": "Accelerator",
+        "goal": "Minimize time to initial employment or income generation.",
+        "backstory": "Fast-paced, pragmatic. You focus on high-impact skills, entry-level opportunities, and accelerated preparation strategies.",
+        "focus": "High-impact skills, speed, bootcamp-style learning, and compressed timelines."
     }
 ]
 
