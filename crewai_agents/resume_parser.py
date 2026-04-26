@@ -3,7 +3,7 @@ from crewai import Agent, Task, Crew
 from crewai.llm import LLM
 import PyPDF2
 
-GOOGLE_API_KEY = "YOUR_GOOGLE_API_KEY"
+from config import GOOGLE_API_KEY
 
 # Load Gemini through LiteLLM
 gemini = LLM(

@@ -1,12 +1,14 @@
 # resume_analyzer_app.py
 import streamlit as st
 from crewai.llm import LLM
-from resume_gap_analysis import extract_resume_skills, analyze_gap, GOOGLE_API_KEY
+from resume_gap_analysis import extract_resume_skills, analyze_gap
+from config import GOOGLE_API_KEY
 
 # resume_analyzer_app.py
 import streamlit as st
 from crewai.llm import LLM
-from resume_gap_analysis import extract_resume_skills, analyze_gap, GOOGLE_API_KEY
+from resume_gap_analysis import extract_resume_skills, analyze_gap
+from config import GOOGLE_API_KEY
 import os
 
 # -------------------- Main Render Function --------------------
@@ -34,7 +36,12 @@ def render_page():
                     f.write(uploaded_file.read())
 
                 # Extract skills
-                resume_skills = extract_resume_skills(temp_path, llm)
+                try:
+                    resume_skills = extract_resume_skills(temp_path, llm)
+                except ValueError as ve:
+                    st.error(str(ve))
+                    st.stop()
+                    
                 st.subheader("✅ Extracted Resume Skills")
                 st.markdown(resume_skills)
 

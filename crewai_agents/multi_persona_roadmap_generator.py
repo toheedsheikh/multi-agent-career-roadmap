@@ -3,37 +3,9 @@ import PyPDF2
 from crewai import Agent, Task, Crew
 from crewai.llm import LLM
 
-GOOGLE_API_KEY = "REMOVED" # My - "REMOVED"
+from config import GOOGLE_API_KEY
 
-# -------------------- PDF READER --------------------
-def extract_text_from_pdf(pdf_path):
-    text = ""
-    with open(pdf_path, "rb") as f:
-        reader = PyPDF2.PdfReader(f)
-        for page in reader.pages:
-            if page.extract_text():
-                text += page.extract_text() + "\n"
-    return text
-
-# -------------------- SKILL EXTRACTOR --------------------
-def extract_resume_skills(pdf_path, llm):
-    resume_text = extract_text_from_pdf(pdf_path)
-    skill_agent = Agent(
-        role="Skill Extractor",
-        goal="Extract all skills (technical and soft) from a resume in a structured list.",
-        backstory="You are an expert in resume parsing and identifying a candidate's skills accurately.",
-        llm=llm,
-    )
-
-    task = Task(
-        description=f"Extract all the skills from this resume:\n\n{resume_text}",
-        expected_output="A clean, structured list of skills (technical + soft).",
-        agent=skill_agent,
-    )
-
-    crew = Crew(agents=[skill_agent], tasks=[task])
-    result = crew.kickoff()
-    return result.raw
+from utils import extract_resume_skills
 
 
 # -------------------- PERSONAS --------------------

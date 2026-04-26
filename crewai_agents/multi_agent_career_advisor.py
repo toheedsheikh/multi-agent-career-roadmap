@@ -9,18 +9,9 @@ from crewai import Agent, Task, Crew
 from crewai.llm import LLM
 
 # -------------------- Setup --------------------
-GOOGLE_API_KEY = "REMOVED"
-DEFAULT_MODEL = "gemini/gemini-2.5-flash-lite"
+from config import GOOGLE_API_KEY, DEFAULT_MODEL
 
-def extract_text_from_pdf(uploaded_file) -> str:
-    """Extracts text from uploaded PDF."""
-    reader = PyPDF2.PdfReader(uploaded_file)
-    text = ""
-    for page in reader.pages:
-        t = page.extract_text()
-        if t:
-            text += t + "\n"
-    return text.strip()
+from utils import extract_text_from_pdf
 
 def retry_with_backoff(fn, attempts=4, base_delay=1.0):
     """Generic retry wrapper with jittered exponential backoff."""
@@ -157,6 +148,10 @@ def render_page():
             with st.spinner("🧠 Agents analyzing your profile..."):
                 llm = LLM(model=DEFAULT_MODEL, api_key=GOOGLE_API_KEY)
                 resume_text = extract_text_from_pdf(uploaded_file)
+                if not resume_text or len(resume_text.strip()) < 50:
+                    st.error("The uploaded document does not contain enough readable text. Please upload a valid resume.")
+                    st.stop()
+                    
                 resume_summary = extract_resume_summary(resume_text, llm)
 
                 persona_outputs = []

@@ -2,7 +2,8 @@
 import streamlit as st
 from pyvis.network import Network
 import networkx as nx
-from career_roadmap_generator import extract_resume_skills, generate_linear_roadmap, GOOGLE_API_KEY
+from career_roadmap_generator import extract_resume_skills, generate_linear_roadmap
+from config import GOOGLE_API_KEY
 from crewai.llm import LLM
 import tempfile
 import os
@@ -27,7 +28,12 @@ if st.button("Generate Interactive Roadmap"):
             temp_pdf.close()
             
             # Extract skills
-            resume_skills = extract_resume_skills(temp_pdf.name, llm)
+            try:
+                resume_skills = extract_resume_skills(temp_pdf.name, llm)
+            except ValueError as ve:
+                st.error(str(ve))
+                st.stop()
+                
             st.subheader("✅ Extracted Skills")
             st.markdown(resume_skills)
 

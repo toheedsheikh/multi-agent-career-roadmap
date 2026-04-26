@@ -1,7 +1,8 @@
 # career_roadmap_app.py
 import streamlit as st
 from crewai.llm import LLM
-from career_roadmap_generator import extract_resume_skills, generate_linear_roadmap, GOOGLE_API_KEY
+from career_roadmap_generator import extract_resume_skills, generate_linear_roadmap
+from config import GOOGLE_API_KEY
 
 # Initialize LLM
 llm = LLM(model="gemini/gemini-2.5-flash-lite", api_key=GOOGLE_API_KEY)
@@ -25,7 +26,12 @@ if st.button("Generate Career Roadmap"):
                 f.write(uploaded_file.read())
 
             # Extract skills
-            resume_skills = extract_resume_skills(temp_path, llm)
+            try:
+                resume_skills = extract_resume_skills(temp_path, llm)
+            except ValueError as ve:
+                st.error(str(ve))
+                st.stop()
+                
             st.subheader("✅ Extracted Skills")
             st.markdown(resume_skills)
 

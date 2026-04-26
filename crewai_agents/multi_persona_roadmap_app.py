@@ -4,7 +4,8 @@ import networkx as nx
 from pyvis.network import Network
 import streamlit.components.v1 as components
 import re
-from career_roadmap_generator import extract_resume_skills, GOOGLE_API_KEY
+from career_roadmap_generator import extract_resume_skills
+from config import GOOGLE_API_KEY
 from multi_persona_roadmap_generator import generate_persona_roadmaps, PERSONAS
 from crewai.llm import LLM
 import tempfile
@@ -128,7 +129,12 @@ def render_page():
                     temp_pdf.write(uploaded_file.read())
                     temp_pdf.close()
 
-                    resume_skills = extract_resume_skills(temp_pdf.name, llm)
+                    try:
+                        resume_skills = extract_resume_skills(temp_pdf.name, llm)
+                    except ValueError as ve:
+                        st.error(str(ve))
+                        st.stop()
+                        
                     if not resume_skills.strip():
                         st.error("No skills could be extracted. Please check your resume.")
                         st.stop()
