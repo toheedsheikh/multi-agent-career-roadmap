@@ -68,21 +68,47 @@ if st.button("Generate Interactive Roadmap"):
                     G.add_edge(i-1, i)
 
             # Create pyvis network
-            net = Network(height="600px", width="100%", directed=True, bgcolor="#ffffff", font_color="black")
+            net = Network(height="600px", width="100%", directed=True, bgcolor="#fafafa", font_color="#1f2937")
 
             # Customize appearance
             net.from_nx(G)
-            net.repulsion(node_distance=180, central_gravity=0.3, spring_length=150, damping=0.9)
+            
+            net.set_options("""
+            var options = {
+              "edges": {
+                "color": {"color": "#9ca3af", "inherit": false},
+                "smooth": {"type": "cubicBezier", "forceDirection": "vertical", "roundness": 0.4},
+                "width": 3,
+                "arrows": {"to": {"enabled": true, "scaleFactor": 0.8}}
+              },
+              "layout": {
+                "hierarchical": {
+                  "enabled": true,
+                  "levelSeparation": 150,
+                  "nodeSpacing": 250,
+                  "treeSpacing": 250,
+                  "direction": "UD",
+                  "sortMethod": "directed"
+                }
+              },
+              "physics": {
+                "hierarchicalRepulsion": {
+                  "nodeDistance": 200,
+                  "springLength": 150
+                },
+                "solver": "hierarchicalRepulsion"
+              }
+            }
+            """)
 
             # Style nodes
             for node in net.nodes:
                 node["shape"] = "box"
-                node["color"] = {"background": "#4CAF50", "border": "#2E7D32"}
-                node["font"] = {"color": "white", "size": 18}
-
-            for edge in net.edges:
-                edge["color"] = "#555"
-                edge["arrows"] = {"to": {"enabled": True, "scaleFactor": 1.2}}
+                node["color"] = {"background": "#ffffff", "border": "#2563eb"}
+                node["font"] = {"color": "#1e293b", "size": 16, "face": "system-ui, -apple-system, sans-serif", "bold": True}
+                node["margin"] = 15
+                node["borderWidth"] = 2
+                node["shadow"] = {"enabled": True, "color": "rgba(0,0,0,0.1)", "size": 8, "x": 0, "y": 4}
 
             # Save and render graph
             tmp_dir = tempfile.gettempdir()

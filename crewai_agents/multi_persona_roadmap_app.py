@@ -67,31 +67,56 @@ def visual_graph_view(roadmap_text, persona_name):
             G.add_edge(milestone_id, explanation_id)
 
     # Create pyvis network
-    net = Network(height="600px", width="100%", directed=True, bgcolor="#ffffff", font_color="black")
+    net = Network(height="600px", width="100%", directed=True, bgcolor="#fafafa", font_color="#1f2937")
     net.from_nx(G)
     
-    # Physics options for better spacing
-    net.repulsion(node_distance=200, central_gravity=0.1, spring_length=150, damping=0.95)
+    # Physics & Layout options for roadmap.sh style
+    net.set_options("""
+    var options = {
+      "edges": {
+        "color": {"color": "#9ca3af", "inherit": false},
+        "smooth": {"type": "cubicBezier", "forceDirection": "vertical", "roundness": 0.4},
+        "width": 3,
+        "arrows": {"to": {"enabled": true, "scaleFactor": 0.8}}
+      },
+      "layout": {
+        "hierarchical": {
+          "enabled": true,
+          "levelSeparation": 150,
+          "nodeSpacing": 250,
+          "treeSpacing": 250,
+          "direction": "UD",
+          "sortMethod": "directed"
+        }
+      },
+      "physics": {
+        "hierarchicalRepulsion": {
+          "nodeDistance": 200,
+          "springLength": 150
+        },
+        "solver": "hierarchicalRepulsion"
+      }
+    }
+    """)
 
     # Specific Group Styling
-    # We define groups so PyVis handles coloring automatically or we can override manually
     for node in net.nodes:
         group = node.get("group", "milestone")
         node["shape"] = "box"
-        node["font"] = {"size": 16, "face": "courier"}
-        node["shadow"] = True
+        node["margin"] = 15
+        node["borderWidth"] = 2
+        node["shadow"] = {"enabled": True, "color": "rgba(0,0,0,0.1)", "size": 8, "x": 0, "y": 4}
         
         if group == "start":
-            node["color"] = {"background": "#FF5722", "border": "#E64A19"} # Orange/Red
-            node["font"] = {"color": "white", "size": 20}
-            node["shape"] = "circle"
+            node["color"] = {"background": "#f97316", "border": "#ea580c"} 
+            node["font"] = {"color": "white", "size": 18, "face": "system-ui, -apple-system, sans-serif", "bold": True}
         elif group == "milestone":
-            node["color"] = {"background": "#1E88E5", "border": "#1565C0"} # Blue
-            node["font"] = {"color": "white"}
+            node["color"] = {"background": "#ffffff", "border": "#2563eb"} 
+            node["font"] = {"color": "#1e293b", "size": 16, "face": "system-ui, -apple-system, sans-serif", "bold": True}
         elif group == "explanation":
-            node["color"] = {"background": "#FFF9C4", "border": "#FBC02D"} # Light Yellow
-            node["font"] = {"color": "#333333", "size": 12}
-            node["shape"] = "ellipse" # Different shape for details
+            node["color"] = {"background": "#fef3c7", "border": "#f59e0b", "borderWidth": 1} 
+            node["font"] = {"color": "#475569", "size": 12, "face": "system-ui, -apple-system, sans-serif"}
+            node["margin"] = 10
 
     # Save and render graph
     try:
