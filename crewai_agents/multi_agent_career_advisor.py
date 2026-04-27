@@ -13,15 +13,98 @@ from config import GOOGLE_API_KEY, DEFAULT_MODEL
 
 from utils import extract_text_from_pdf
 
+import tempfile
+import networkx as nx
+from pyvis.network import Network
+
+def visual_divergent_graph_view(persona_name, roadmap_steps):
+    """Generates and displays an interactive graph for the divergent roadmap steps."""
+    if not roadmap_steps:
+        return
+
+    G = nx.DiGraph()
+    G.add_node("START", label="Start Journey", title="Begin your career path", group="start")
+
+    last_id = "START"
+    for i, step_dict in enumerate(roadmap_steps):
+        m_id = f"M_{i}"
+        step_text = step_dict.get("step", f"Step {i+1}")
+        why_text = step_dict.get("why", "")
+        
+        short_label = step_text[:30] + "..." if len(step_text) > 30 else step_text
+        full_title = f"{step_text}\n\n{why_text}"
+        
+        G.add_node(m_id, label=short_label, title=full_title, group="milestone")
+        G.add_edge(last_id, m_id)
+        last_id = m_id
+
+    net = Network(height="500px", width="100%", directed=True, bgcolor="#fafafa", font_color="#1f2937")
+    net.from_nx(G)
+    net.set_options("""
+    var options = {
+      "edges": {
+        "color": {"color": "#9ca3af", "inherit": false},
+        "smooth": {"type": "cubicBezier", "forceDirection": "vertical", "roundness": 0.4},
+        "width": 3,
+        "arrows": {"to": {"enabled": true, "scaleFactor": 0.8}}
+      },
+      "layout": {
+        "hierarchical": {
+          "enabled": true,
+          "levelSeparation": 150,
+          "nodeSpacing": 250,
+          "treeSpacing": 250,
+          "direction": "UD",
+          "sortMethod": "directed"
+        }
+      },
+      "physics": {
+        "hierarchicalRepulsion": {
+          "nodeDistance": 200,
+          "springLength": 150
+        },
+        "solver": "hierarchicalRepulsion"
+      }
+    }
+    """)
+
+    for node in net.nodes:
+        group = node.get("group", "milestone")
+        node["shape"] = "box"
+        node["margin"] = 15
+        node["borderWidth"] = 2
+        node["shadow"] = {"enabled": True, "color": "rgba(0,0,0,0.1)", "size": 8, "x": 0, "y": 4}
+        
+        if group == "start":
+            node["color"] = {"background": "#f97316", "border": "#ea580c"} 
+            node["font"] = {"color": "white", "size": 18, "face": "system-ui, -apple-system, sans-serif", "bold": True}
+        else:
+            node["color"] = {"background": "#ffffff", "border": "#2563eb"} 
+            node["font"] = {"color": "#1e293b", "size": 16, "face": "system-ui, -apple-system, sans-serif", "bold": True}
+
+    try:
+        tmp_dir = tempfile.gettempdir()
+        safe_name = "".join([c if c.isalnum() else "_" for c in persona_name])
+        graph_path = os.path.join(tmp_dir, f"div_roadmap_{safe_name}.html")
+        net.save_graph(graph_path)
+        with open(graph_path, 'r', encoding='utf-8') as f:
+            html_data = f.read()
+        st.components.v1.html(html_data, height=550)
+    except Exception as e:
+        st.error(f"Failed to render graph: {e}")
+
 def retry_with_backoff(fn, attempts=4, base_delay=1.0):
     """Generic retry wrapper with jittered exponential backoff."""
+    last_exception = None
     for i in range(attempts):
         try:
             return fn()
         except Exception as e:
+            last_exception = e
             sleep = base_delay * (2 ** i) + random.random() * 0.5
             time.sleep(sleep)
-    raise
+    if last_exception:
+        raise last_exception
 
 # -------------------- Persona Definitions --------------------
 PERSONAS = [
@@ -165,8 +248,17 @@ def render_page():
                     st.markdown(f"**Career Goal:** {res['goal']}")
                     st.markdown(f"**Reason:** {res['reason']}")
                     st.markdown("**Roadmap:**")
-                    for s in res['roadmap']:
-                        st.markdown(f"- **{s['step']}** — {s['why']}")
+                    
+                    # Layout tabs for visual vs text
+                    tab1, tab2 = st.tabs(["🛣️ Interactive Graph", "📄 Text Roadmap"])
+                    
+                    with tab1:
+                        visual_divergent_graph_view(res['persona'], res['roadmap'])
+                        
+                    with tab2:
+                        for s in res['roadmap']:
+                            st.markdown(f"- **{s['step']}** — {s['why']}")
+                            
                     st.markdown("---")
                     with st.expander("View Raw Agent Output"):
                         st.text(res['raw'])

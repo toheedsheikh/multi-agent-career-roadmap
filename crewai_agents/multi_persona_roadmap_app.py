@@ -16,23 +16,37 @@ import traceback
 # -------------------- Graph Helper --------------------
 def visual_graph_view(roadmap_text, persona_name):
     """Generates and displays an interactive graph for a given roadmap text (Enhanced Styling)."""
-    # Parse roadmap into milestones and explanations
+    # Parse roadmap smartly to group text under parent milestones
     steps = []
+    current_milestone = None
+    current_explanation = []
+
     for line in roadmap_text.split("\n"):
-        if line.strip():
-            # Split by first ":" to separate milestone and explanation
-            parts = re.split(r":", line, maxsplit=1)
-            if len(parts) == 2:
-                # Basic cleanup
-                milestone = parts[0].strip().replace("*", "").replace("#", "")
-                explanation = parts[1].strip()
-            else:
-                milestone = line.strip().replace("*", "").replace("#", "")
-                explanation = ""
+        line = line.strip()
+        if not line:
+            continue
             
-            # Filter out empty or too short lines that aren't steps
-            if len(milestone) > 2:
-                steps.append((milestone, explanation))
+        clean_line = re.sub(r'[*#]', '', line).strip()
+        # Detect milestone (starts with Milestone: or Numbered list element)
+        if clean_line.lower().startswith("milestone:") or (clean_line and clean_line[0].isdigit() and (": " in clean_line or "." in clean_line[:3])):
+            if current_milestone:
+                steps.append((current_milestone, "\n".join(current_explanation)))
+            
+            if clean_line.lower().startswith("milestone:"):
+                current_milestone = clean_line.split(":", 1)[1].strip()
+            else:
+                current_milestone = clean_line
+            current_explanation = []
+        else:
+            if current_milestone:
+                current_explanation.append(line)
+                
+    if current_milestone:
+        steps.append((current_milestone, "\n".join(current_explanation)))
+
+    if not steps:
+        # Fallback if AI skips explicit headers
+        steps.append(("General Roadmap", roadmap_text))
 
     if not steps:
         st.warning(f"⚠️ Could not parse graph steps for {persona_name}.")
@@ -40,31 +54,22 @@ def visual_graph_view(roadmap_text, persona_name):
 
     # Build graph
     G = nx.DiGraph()
-    
-    # Add Start Node
     G.add_node("START", label="Start Journey", title="Begin your career path", group="start")
 
     last_milestone_id = "START"
 
     for i, (milestone, explanation) in enumerate(steps):
         milestone_id = f"M_{i}"
-        explanation_id = f"E_{i}"
 
-        # Add Milestone Node (Main Step)
-        # label cut off for visibility
-        short_label = milestone[:25] + "..." if len(milestone) > 25 else milestone
-        G.add_node(milestone_id, label=short_label, title=milestone, group="milestone")
+        # Clean label for visually small box
+        short_label = milestone[:30] + "..." if len(milestone) > 30 else milestone
         
-        # Connect previous milestone to this one
+        # Combine full header + explanation as markdown format for PyVis hover title
+        full_title = f"{milestone}\n\n{explanation}"
+        
+        G.add_node(milestone_id, label=short_label, title=full_title, group="milestone")
         G.add_edge(last_milestone_id, milestone_id)
         last_milestone_id = milestone_id
-
-        # Add Explanation Node (Detail) - only if explanation exists
-        if explanation:
-            short_exp = explanation[:20] + "..." if len(explanation) > 20 else explanation
-            G.add_node(explanation_id, label=short_exp, title=explanation, group="explanation")
-            # Connect Milestone -> Explanation
-            G.add_edge(milestone_id, explanation_id)
 
     # Create pyvis network
     net = Network(height="600px", width="100%", directed=True, bgcolor="#fafafa", font_color="#1f2937")

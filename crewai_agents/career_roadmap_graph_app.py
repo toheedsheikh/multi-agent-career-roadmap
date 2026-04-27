@@ -45,17 +45,37 @@ if st.button("Generate Interactive Roadmap"):
         # ----------------- Build Interactive Graph -----------------
         st.subheader("🌐 Interactive Roadmap Graph")
 
-        # Parse roadmap into milestones and explanations
+        # Parse roadmap smartly to group text under parent milestones
         steps = []
+        current_milestone = None
+        current_explanation = []
+
         for line in roadmap_text.split("\n"):
-            if line.strip():
-                # Split by first ":" to separate milestone and explanation
-                parts = re.split(r":", line, maxsplit=1)
-                if len(parts) == 2:
-                    milestone, explanation = parts[0].strip(), parts[1].strip()
+            line = line.strip()
+            if not line:
+                continue
+                
+            clean_line = re.sub(r'[*#]', '', line).strip()
+            # Detect milestone (starts with Milestone: or Numbered list element)
+            if clean_line.lower().startswith("milestone:") or (clean_line and clean_line[0].isdigit() and (": " in clean_line or "." in clean_line[:3])):
+                if current_milestone:
+                    steps.append((current_milestone, "\n".join(current_explanation)))
+                
+                if clean_line.lower().startswith("milestone:"):
+                    current_milestone = clean_line.split(":", 1)[1].strip()
                 else:
-                    milestone, explanation = line.strip(), ""
-                steps.append((milestone, explanation))
+                    current_milestone = clean_line
+                current_explanation = []
+            else:
+                if current_milestone:
+                    current_explanation.append(line)
+                    
+        if current_milestone:
+            steps.append((current_milestone, "\n".join(current_explanation)))
+
+        if not steps:
+            # Fallback if AI skips explicit headers
+            steps.append(("General Roadmap", roadmap_text))
 
         if not steps:
             st.warning("⚠️ No roadmap steps found!")
@@ -63,7 +83,9 @@ if st.button("Generate Interactive Roadmap"):
             # Build graph
             G = nx.DiGraph()
             for i, (milestone, explanation) in enumerate(steps):
-                G.add_node(i, label=milestone, title=explanation)
+                short_label = milestone[:30] + "..." if len(milestone) > 30 else milestone
+                full_title = f"{milestone}\n\n{explanation}"
+                G.add_node(i, label=short_label, title=full_title)
                 if i > 0:
                     G.add_edge(i-1, i)
 
