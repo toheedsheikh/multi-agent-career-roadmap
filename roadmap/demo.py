@@ -16,6 +16,7 @@ Internship: 2 months as a data entry and reporting intern, automated a weekly Ex
 Strengths: learns quickly, writes things down, comfortable presenting to small groups.
 """
 
+SAMPLE_ROLE = "Machine Learning Engineer"  # the prewritten roadmaps below are written for this role
 SAMPLE_INTERESTS = "Working with data, building small tools people actually use, a bit of machine learning."
 
 _ADVISORS = {

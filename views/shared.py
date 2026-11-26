@@ -85,3 +85,18 @@ def steps_markdown(title, steps):
     for i, s in enumerate(steps, 1):
         lines.append(f"{i}. **{s['title']}**" + (f" - {s['detail']}" if s["detail"] else ""))
     return "\n".join(lines) + "\n"
+
+
+def roadmap_tabs(results, focus_for):
+    """One tab per advisor: step list on the left, flow chart on the right."""
+    tabs = st.tabs([r["persona"] for r in results])
+    for tab, r in zip(tabs, results):
+        with tab:
+            st.caption(focus_for(r["persona"]))
+            left, right = st.columns([5, 6])
+            with left:
+                steps_timeline(r["steps"])
+            with right:
+                graph_view(r["steps"], 480)
+            with st.expander("Raw answer"):
+                st.text(r["raw"])

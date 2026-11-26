@@ -1,33 +1,45 @@
 import streamlit as st
 
-from roadmap import advisors
+from roadmap import advisors, config
+from roadmap.demo import SAMPLE_INTERESTS, SAMPLE_ROLE
 from roadmap.personas import PERSONAS
 from roadmap.skills import extract_skills
 
-from .shared import graph_view, resume_input, status_badge, steps_markdown, steps_timeline
+from .shared import resume_input, roadmap_tabs, status_badge, steps_markdown
 
 KEY = "plan_result"
 
 
+def _persona(name):
+    return next(p for p in PERSONAS if p["name"] == name)
+
+
 def render():
-    st.header("Plan a roadmap")
-    st.caption("Convergent thinking: one target role, four ways to get there.")
+    st.header("Plan toward a goal")
+    st.caption("Convergent thinking: the same inputs as before plus one target goal. "
+               "The four advisors take different paths, but all of them end at that goal.")
     status_badge()
 
     resume_text = resume_input("plan")
-    role = st.text_input("Target role", key="plan_role", placeholder="e.g. Machine Learning Engineer")
+    if config.DEMO:
+        st.session_state.setdefault("plan_interests", SAMPLE_INTERESTS)
+        st.session_state.setdefault("plan_role", SAMPLE_ROLE)
+        st.caption(f"Demo mode: the sample roadmaps are written for {SAMPLE_ROLE}, whatever you type below.")
+    interests = st.text_area("What are you interested in?", key="plan_interests", height=90,
+                             placeholder="Subjects, kinds of work, things you enjoy")
+    role = st.text_input("Target goal", key="plan_role", placeholder="e.g. Machine Learning Engineer")
 
     if st.button("Build the roadmaps", type="primary"):
         if not resume_text or not role.strip():
-            st.warning("Add a resume and a target role first.")
+            st.warning("Add a resume and a target goal first.")
         else:
-            _run(resume_text, role.strip())
+            _run(resume_text, interests.strip(), role.strip())
 
     if KEY in st.session_state:
         _show(st.session_state[KEY])
 
 
-def _run(resume_text, role):
+def _run(resume_text, interests, role):
     bar = st.progress(0.0, text="Extracting skills")
     try:
         skills = extract_skills(resume_text)
@@ -35,7 +47,7 @@ def _run(resume_text, role):
         def tick(done, total, name):
             bar.progress(done / total, text=f"{name} is done ({done}/{total})")
 
-        results = advisors.build_all_roadmaps(skills, role, on_progress=tick)
+        results = advisors.build_all_roadmaps(skills, role, interests, on_progress=tick)
     except Exception as e:
         bar.empty()
         st.error(f"Something went wrong: {e}")
@@ -50,18 +62,7 @@ def _show(data):
     with st.expander("Skills found in the resume"):
         st.markdown(data["skills"])
 
-    tabs = st.tabs([r["persona"] for r in data["results"]])
-    for tab, r in zip(tabs, data["results"]):
-        with tab:
-            persona = next(p for p in PERSONAS if p["name"] == r["persona"])
-            st.caption(f"Focus: {persona['focus']}")
-            left, right = st.columns([5, 6])
-            with left:
-                steps_timeline(r["steps"])
-            with right:
-                graph_view(r["steps"], 480)
-            with st.expander("Raw answer"):
-                st.text(r["raw"])
+    roadmap_tabs(data["results"], lambda name: f"Focus: {_persona(name)['focus']}")
 
     report = "\n".join(steps_markdown(f"{r['persona']} roadmap to {data['role']}", r["steps"])
                        for r in data["results"])

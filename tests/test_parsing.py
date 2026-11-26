@@ -45,3 +45,4 @@ def test_roadmap_milestone_style():
 def test_roadmap_fallback_when_nothing_matches():
     steps = parse_roadmap("Just read a lot and build things.")
     assert steps == [{"title": "Roadmap", "detail": "Just read a lot and build things."}]
+

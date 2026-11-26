@@ -50,8 +50,8 @@ def run_all_advisors(resume_summary, interests, on_progress=None):
     return results
 
 
-def build_roadmap(persona, resume_skills, job_role):
-    """One persona's roadmap to a role the user already picked."""
+def build_roadmap(persona, resume_skills, job_role, interests=""):
+    """One persona's roadmap to the goal the user picked. Every persona gets the same goal."""
     raw = run_task(
         f"roadmap:{persona['name']}",
         role=f"{persona['name']} Roadmap Generator",
@@ -59,7 +59,8 @@ def build_roadmap(persona, resume_skills, job_role):
         backstory=persona["backstory"],
         description=(
             f"Candidate Skills:\n{resume_skills}\n\n"
-            f"Target Job Role: {job_role}\n\n"
+            + (f"Candidate interests: {interests}\n\n" if interests else "")
+            + f"Target Job Role: {job_role}\n\n"
             f"Persona Focus: {persona['focus']}\n\n"
             "Instructions:\n"
             "1. Generate a numbered linear roadmap to reach the target job.\n"
@@ -72,10 +73,10 @@ def build_roadmap(persona, resume_skills, job_role):
     return {"persona": persona["name"], "raw": raw, "steps": parse_roadmap(raw)}
 
 
-def build_all_roadmaps(resume_skills, job_role, on_progress=None):
+def build_all_roadmaps(resume_skills, job_role, interests="", on_progress=None):
     results = []
     for i, persona in enumerate(PERSONAS):
-        results.append(build_roadmap(persona, resume_skills, job_role))
+        results.append(build_roadmap(persona, resume_skills, job_role, interests))
         if on_progress:
             on_progress(i + 1, len(PERSONAS), persona["name"])
     return results

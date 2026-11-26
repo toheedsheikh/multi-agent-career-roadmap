@@ -65,3 +65,4 @@ def parse_roadmap(text: str) -> list:
     if not steps and text.strip():
         steps.append({"title": "Roadmap", "detail": text.strip()})
     return steps
+
