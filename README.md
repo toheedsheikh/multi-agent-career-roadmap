@@ -77,7 +77,7 @@ Each call is one agent with one task. Discover and Plan make four calls plus one
 
 ## Background
 
-This grew out of a review paper I co-authored, published in 2025: *Simulating Multi-Agent Reasoning for Diverse and Adaptive Career Strategies: A Review*. The paper surveys multi-agent reasoning, knowledge graphs and simulation for career planning. This app is a small working version of its divergent and convergent thinking idea, not an implementation of everything the paper discusses.
+This grew out of a review paper I co-authored, published in 2025: *Simulating Multi-Agent Reasoning for Diverse and Adaptive Career Strategies: A Review*, in a Springer volume ([book page](https://link.springer.com/book/10.1007/978-3-032-12834-8)). The paper surveys multi-agent reasoning, knowledge graphs and simulation for career planning. This app is a small working version of its divergent and convergent thinking idea, not an implementation of everything the paper discusses.
 
 ## History
 
