@@ -16,12 +16,12 @@ def render():
     left, right = st.columns(2)
     with left:
         st.subheader("Discover careers")
-        st.markdown("You do not know the goal yet. Upload a resume and describe your interests. "
-                    "Each advisor picks a career for you, explains why, and draws the path to it.")
+        st.markdown("**Divergent.** You give a resume and your interests. Each advisor decides on their own "
+                    "which career suits you and draws the path to it, so you get four goals and four paths.")
     with right:
-        st.subheader("Plan a roadmap")
-        st.markdown("You know the role. Each advisor writes a roadmap to it in their own style, "
-                    "shown as a step list and a flow chart.")
+        st.subheader("Plan toward a goal")
+        st.markdown("**Convergent.** The same inputs plus a target goal. All four advisors plan for that one goal. "
+                    "Their paths differ, but they all point at the same place.")
     st.subheader("Gap analysis")
     st.markdown("Compare a resume with a target role: what matches, what is missing, "
                 "and what to learn first.")

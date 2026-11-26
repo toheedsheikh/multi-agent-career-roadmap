@@ -7,7 +7,7 @@ from views import discover, gap, overview, plan, shared  # noqa: E402
 PAGES = {
     "Overview": overview.render,
     "Discover careers": discover.render,
-    "Plan a roadmap": plan.render,
+    "Plan toward a goal": plan.render,
     "Gap analysis": gap.render,
 }
 
