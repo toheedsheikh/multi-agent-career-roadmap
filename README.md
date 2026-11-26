@@ -40,12 +40,14 @@ For real results get a Gemini key from Google AI Studio and put it in a `.env` f
 GOOGLE_API_KEY=your-key
 ```
 
-Tests (they run offline in demo mode):
+Tests:
 
 ```bash
 pip install -r requirements-dev.txt
 pytest
 ```
+
+Most of them run offline. `tests/test_demo_flow.py` uses the demo answers. `tests/test_live_path_stubbed.py` runs the real code path (crewai, the prompts, the parsing, the Streamlit pages) with the network call to the model replaced by a fake answer. `tests/test_live.py` calls Gemini for real and is skipped unless `GOOGLE_API_KEY` is set. The fake-model tests show the wiring works, but only the live ones show that real Gemini answers parse.
 
 ## How it is put together
 
