@@ -9,15 +9,15 @@ My final year major project. You give it a resume and it plans a career path, bu
 
 Each advisor is a CrewAI agent with its own goal and backstory, running on Gemini. The app has three tools:
 
-- **Discover careers**: you only give a resume and your interests. Every advisor picks a different career, explains why, and lays out the steps.
-- **Plan a roadmap**: you already know the role. Every advisor writes a roadmap to it in their own style.
+- **Discover careers** (divergent thinking): you give a resume and your interests, and every advisor decides on their own which career suits you, explains why, and draws the path to it. Four advisors, four goals, four paths.
+- **Plan toward a goal** (convergent thinking): the same inputs plus a target goal. Now all four advisors plan for that one goal. Their paths are different, but they all end at the same place.
 - **Gap analysis**: one agent compares your skills with a role and lists what is missing, by priority.
 
 Roadmaps are shown as a step list and as a flow chart (hover a box for the detail).
 
 ![discover careers](docs/discover.png)
 
-![plan a roadmap](docs/plan.png)
+![plan toward a goal](docs/plan.png)
 
 ## Running it
 
@@ -68,10 +68,14 @@ Each call is one agent with one task. Discover and Plan make four calls plus one
 ## Limitations
 
 - The roadmaps are only as good as what the model says. Nothing checks them against real job data, so treat them as a starting point.
-- The "convergent" page gives one roadmap per advisor for the role you chose. It does not merge them into a single combined plan. That was part of the original idea and I have not built it.
+- The advisors never talk to each other. In both modes each one makes its own call, so the four answers are independent.
 - Steps are read out of the model's text with simple rules (numbered lines). If the model ignores the requested format, the page falls back to showing the raw answer.
 - The four calls run one after another. On the free Gemini tier you can hit rate limits, in which case it retries a few times and then shows an error.
 - PDF reading uses PyPDF2, so scanned resumes without a text layer will not work. Paste the text instead.
+
+## Background
+
+This grew out of a review paper I co-authored, published in 2025: *Simulating Multi-Agent Reasoning for Diverse and Adaptive Career Strategies: A Review*. The paper surveys multi-agent reasoning, knowledge graphs and simulation for career planning. This app is a small working version of its divergent and convergent thinking idea, not an implementation of everything the paper discusses.
 
 ## History
 
