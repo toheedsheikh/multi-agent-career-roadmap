@@ -19,6 +19,23 @@ Roadmaps are shown as a step list and as a flow chart (hover a box for the detai
 
 ![plan toward a goal](docs/plan.png)
 
+## Why I built it
+
+Most career guidance tools I looked at give you one answer. Job recommenders rank roles by how well your skills match, and the research systems that model careers over time (temporal knowledge graphs like CAPER or TimeTraveler) predict your single most likely next role. That is useful, but real careers are not one straight line, and the "best" path depends on what you care about: staying close to what you know, following an interest, betting on demand, or getting hired fast.
+
+While writing a review paper on this, my co-authors and I compared the existing work side by side. We could not find a system that did both of these:
+
+- **Divergent thinking**: start from one skill set and explore several different career goals.
+- **Convergent thinking**: fix one goal and produce several different strategies to reach it.
+
+and did it with agents that reason from different priorities and explain their choices. Multi-agent LLM frameworks like CAMEL and MetaGPT show that role diversity helps, but they are not built for careers. Simulation tools show "what-if" paths, but without distinct reasoning personas.
+
+This project is a small working version of that idea. The four advisors are the personas, Discover careers is the divergent mode, Plan toward a goal is the convergent mode, and every answer comes with the advisor's reasoning so you can see why it suggested what it did.
+
+The paper also describes things this app does not do yet: grounding paths in live job-market data, a skill ontology such as O*NET or ESCO, scoring and simulating paths under uncertainty, and learning from user feedback. Those are the next steps, not features.
+
+The paper: *Simulating Multi-Agent Reasoning for Diverse and Adaptive Career Strategies: A Review*, published in 2025 in a Springer volume ([book page](https://link.springer.com/book/10.1007/978-3-032-12834-8)).
+
 ## Running it
 
 Python 3.10+ (I used 3.11).
@@ -76,11 +93,3 @@ Each call is one agent with one task. Discover and Plan make four calls plus one
 - Steps are read out of the model's text with simple rules (numbered lines). If the model ignores the requested format, the page falls back to showing the raw answer.
 - The four calls run one after another. On the free Gemini tier you can hit rate limits, in which case it retries a few times and then shows an error.
 - PDF reading uses PyPDF2, so scanned resumes without a text layer will not work. Paste the text instead.
-
-## Background
-
-This grew out of a review paper I co-authored, published in 2025: *Simulating Multi-Agent Reasoning for Diverse and Adaptive Career Strategies: A Review*, in a Springer volume ([book page](https://link.springer.com/book/10.1007/978-3-032-12834-8)). The paper surveys multi-agent reasoning, knowledge graphs and simulation for career planning. This app is a small working version of its divergent and convergent thinking idea, not an implementation of everything the paper discusses.
-
-## History
-
-The first versions (Sep 2025) were a networkx/pyvis prototype and separate Streamlit scripts for each tool. The multi-agent version came later, and this repo is the cleaned up result with all three tools in one app.
