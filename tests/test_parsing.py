@@ -46,3 +46,24 @@ def test_roadmap_fallback_when_nothing_matches():
     steps = parse_roadmap("Just read a lot and build things.")
     assert steps == [{"title": "Roadmap", "detail": "Just read a lot and build things."}]
 
+
+
+def test_advisor_labels_written_loosely():
+    raw = "Career Goal: Data Analyst\nReasoning - fast way in\nRoadmap\n1. Learn SQL: joins\n2. Build a dashboard"
+    out = parse_advisor_output(raw)
+    assert out["goal"] == "Data Analyst"
+    assert out["reason"] == "fast way in"
+    assert [s["title"] for s in out["steps"]] == ["Learn SQL", "Build a dashboard"]
+
+
+def test_advisor_goal_on_next_line_and_preamble():
+    raw = "As the Accelerator, I think the goal should be quick.\nCAREER_GOAL:\nData Analyst\nREASON: quick\nROADMAP:\n1. Excel"
+    out = parse_advisor_output(raw)
+    assert out["goal"] == "Data Analyst"
+    assert len(out["steps"]) == 1
+
+
+def test_long_step_title_still_split():
+    title, detail = split_title("Study cloud data platforms (AWS, Azure, GCP - e.g., S3, Redshift, BigQuery, Glue) : Cloud skills matter")
+    assert title.startswith("Study cloud data platforms")
+    assert detail == "Cloud skills matter"
