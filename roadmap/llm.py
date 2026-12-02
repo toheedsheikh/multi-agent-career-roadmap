@@ -10,6 +10,8 @@ def retry_with_backoff(fn, attempts=4, base_delay=1.0):
         try:
             return fn()
         except Exception as e:  # rate limits and flaky responses, mostly
+            if type(e).__name__ in ("AuthenticationError", "NotFoundError", "BadRequestError"):
+                raise  # a wrong key or model name will not fix itself
             last = e
             time.sleep(base_delay * (2 ** i) + random.random() * 0.5)
     raise last
