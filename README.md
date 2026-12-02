@@ -25,7 +25,7 @@ Python 3.10+ (I used 3.11).
 
 ```bash
 git clone <this repo>
-cd career-roadmap-strategist
+cd multi-agent-career-roadmap
 python -m venv venv
 source venv/bin/activate        # venv\Scripts\activate on Windows
 pip install -r requirements.txt
