@@ -40,6 +40,8 @@ For real results get a Gemini key from Google AI Studio and put it in a `.env` f
 GOOGLE_API_KEY=your-key
 ```
 
+It uses `gemini-3.5-flash-lite` by default. I first built it on `gemini-2.5-flash-lite`, which new keys can no longer use. Any model name litellm understands can go in `DEFAULT_MODEL`.
+
 Tests:
 
 ```bash
