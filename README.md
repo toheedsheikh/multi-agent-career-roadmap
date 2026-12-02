@@ -21,20 +21,42 @@ Roadmaps are shown as a step list and as a flow chart (hover a box for the detai
 
 ## Why I built it
 
-Most career guidance tools I looked at give you one answer. Job recommenders rank roles by how well your skills match, and the research systems that model careers over time (temporal knowledge graphs like CAPER or TimeTraveler) predict your single most likely next role. That is useful, but real careers are not one straight line, and the "best" path depends on what you care about: staying close to what you know, following an interest, betting on demand, or getting hired fast.
+Career guidance tools mostly do one thing: match the words in your resume to the words in job postings and hand you a ranked list. The research side is not far off. Systems built on temporal knowledge graphs (CAPER, TimeTraveler, RE-GCN) are good at predicting the single most likely next role, but they still give one path, not a set of options to compare. They also rarely say why they recommended something, and they treat everyone the same no matter how much risk they are willing to take or how they like to learn.
 
-While writing a review paper on this, my co-authors and I compared the existing work side by side. We could not find a system that did both of these:
+This project started from a review paper I wrote with my co-authors, where we compared these systems feature by feature. The gap we kept finding was that almost nothing combines two kinds of thinking:
 
-- **Divergent thinking**: start from one skill set and explore several different career goals.
-- **Convergent thinking**: fix one goal and produce several different strategies to reach it.
+- **Divergent thinking**: from one skill set, explore several *different* career goals.
+- **Convergent thinking**: for one fixed goal, produce several *different* strategies to reach it.
 
-and did it with agents that reason from different priorities and explain their choices. Multi-agent LLM frameworks like CAMEL and MetaGPT show that role diversity helps, but they are not built for careers. Simulation tools show "what-if" paths, but without distinct reasoning personas.
+None of the systems we compared did both with agents that reason from different personalities and show their reasoning. Multi-agent LLM frameworks like CAMEL and MetaGPT show that giving agents different roles helps, but they are built for things like software engineering, not careers. The closest career work (a multi-path "what-if" simulation framework) visualises scenarios but has no persona-diverse agents and little explanation.
 
-This project is a small working version of that idea. The four advisors are the personas, Discover careers is the divergent mode, Plan toward a goal is the convergent mode, and every answer comes with the advisor's reasoning so you can see why it suggested what it did.
+The app is a working version of that core idea:
 
-The paper also describes things this app does not do yet: grounding paths in live job-market data, a skill ontology such as O*NET or ESCO, scoring and simulating paths under uncertainty, and learning from user feedback. Those are the next steps, not features.
+| In the paper | In this app |
+|---|---|
+| Persona-driven agents, each with its own reasoning bias | Four CrewAI advisors: Analyst (reuse skills), Passion Coach (interests), Strategist (demand), Accelerator (speed) |
+| Divergent exploration | **Discover careers**: each advisor picks its own goal for you |
+| Convergent planning | **Plan toward a goal**: all four plan for the same goal, by different routes |
+| Explainable output | Every goal comes with the advisor's reason, and every step with why it is there |
+| Visual roadmaps to compare paths | Step lists and a flow chart per advisor, side by side |
 
-The paper: *Simulating Multi-Agent Reasoning for Diverse and Adaptive Career Strategies: A Review*, published in 2025 in a Springer volume ([book page](https://link.springer.com/book/10.1007/978-3-032-12834-8)).
+What the paper proposes but this app does **not** do yet: grounding paths in live job-market data, mapping skills to a standard ontology (O*NET or ESCO), scoring paths by market fit, effort, risk and time, simulating them under uncertainty, and learning from user feedback over time. Those are the next steps.
+
+## Beyond careers
+
+The paper ends by pointing out that nothing about this setup is specific to careers. You give it where you are now, optionally where you want to end up, and a few agents that think differently, and it maps out several paths and explains each one. That fits any decision where you want to compare options rather than get one answer. Some examples of what the personas could look like:
+
+| Domain | Divergent question | Convergent question | Possible personas |
+|---|---|---|---|
+| Business | What new products could we build with our current team? | How do we reach 10k customers this year? | Cost-cutter, growth-first, risk-averse, customer-first |
+| Finance | Where could these savings go? | How do I build a 1 year emergency fund? | Conservative, aggressive, tax-focused, liquidity-first |
+| Healthcare | What care options exist for this condition? | How does this patient get back to walking unaided? | Evidence-first, low-cost, fastest recovery, least invasive |
+| Education | What could a student with these strengths study next? | How does this class reach a pass in maths by March? | Fundamentals-first, project-based, exam-focused, interest-led |
+| Policy making | What could the city do about traffic? | How do we cut commute times by 20%? | Budget, equity, environmental, quick-win |
+
+The paper also mentions two less obvious uses: modelling how a specific person tends to decide (agents tuned to their way of thinking, to study the psychology of their choices), and agents built from the biographies of well-known people, so you can ask how they might have approached your decision.
+
+These are directions, not things the code does. Pointing it at another domain would mostly mean writing new personas and prompts, since the agent, parsing and roadmap code is not career-specific.
 
 ## Running it
 
@@ -93,3 +115,9 @@ Each call is one agent with one task. Discover and Plan make four calls plus one
 - Steps are read out of the model's text with simple rules (numbered lines). If the model ignores the requested format, the page falls back to showing the raw answer.
 - The four calls run one after another. On the free Gemini tier you can hit rate limits, in which case it retries a few times and then shows an error.
 - PDF reading uses PyPDF2, so scanned resumes without a text layer will not work. Paste the text instead.
+
+## Paper
+
+Moh Toheed, Anshika Singh, Rashmi Rathi Upadhyay, Kanika Singla. *Simulating Multi-agent Reasoning for Diverse and Adaptive Career Strategies: A Review*. In: Security and Privacy (ICSP 2025), Communications in Computer and Information Science, vol. 2799, Springer, 2025. https://doi.org/10.1007/978-3-032-12834-8_8
+
+The paper is a review plus a proposed framework. This repo is my prototype of its central idea, built as my final year project.
