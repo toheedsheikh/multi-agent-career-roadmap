@@ -4,12 +4,16 @@ crewai, the Agent/Task/Crew objects, our prompts, the parsing and the Streamlit 
 Only litellm's network call is replaced, so there is no API key and no network. This proves the wiring,
 not that Gemini's real answers parse. tests/test_live.py is the one that needs a key.
 """
+from pathlib import Path
+
 import litellm
 import pytest
 from streamlit.testing.v1 import AppTest
 
 from roadmap import advisors, config, demo, skills
 from roadmap.personas import PERSONAS
+
+APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
 PROMPTS = []
 
@@ -70,7 +74,7 @@ def test_prompts_carry_the_goal_the_interests_and_the_persona():
 
 
 def _open(page):
-    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=60).run()
     at.sidebar.radio[0].set_value(page).run()
     at.radio[0].set_value("Paste text").run()
     next(b for b in at.button if b.label == "Fill with a sample resume").click().run()
